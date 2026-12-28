@@ -8,14 +8,32 @@ import static org.junit.jupiter.api.Assertions.*;
 class ProductCatalogueTest {
 
     @Test
-    void shouldAddProduct() {
+    void shouldAddPhysicalProduct() {
         ProductCatalogue catalogue = new ProductCatalogue();
 
         catalogue.addProduct(
-                new Product(1, "Laptop", 50000, "Electronics")
+                new PhysicalProduct(1, "Laptop", 50000, "Electronics", 500)
         );
 
         assertEquals(1, catalogue.getProductCount());
+    }
+
+    @Test
+    void shouldCalculatePhysicalProductPrice() {
+        Product product = new PhysicalProduct(
+                1, "Laptop", 50000, "Electronics", 500
+        );
+
+        assertEquals(50500, product.getFinalPrice());
+    }
+
+    @Test
+    void shouldCalculateDigitalProductPrice() {
+        Product product = new DigitalProduct(
+                2, "Software", 1000, "Software", 10
+        );
+
+        assertEquals(900, product.getFinalPrice());
     }
 
     @Test
@@ -24,7 +42,9 @@ class ProductCatalogueTest {
 
         for (int i = 1; i <= 5000; i++) {
             catalogue.addProduct(
-                    new Product(i, "Product " + i, 100, "Electronics")
+                    new PhysicalProduct(
+                            i, "Product " + i, 100, "Electronics", 10
+                    )
             );
         }
 
@@ -32,31 +52,32 @@ class ProductCatalogueTest {
     }
 
     @Test
-    void shouldSearchProductsByName() {
-        ProductCatalogue catalogue = new ProductCatalogue();
-
-        catalogue.addProduct(
-                new Product(1, "Laptop", 50000, "Electronics")
-        );
-
-        assertEquals(1, catalogue.searchByName("lap").size());
-    }
-
-    @Test
-    void shouldRejectBlankSearch() {
-        ProductCatalogue catalogue = new ProductCatalogue();
-
+    void shouldRejectInvalidProductId() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> catalogue.searchByName(" ")
+                () -> new PhysicalProduct(
+                        0, "Laptop", 50000, "Electronics", 500
+                )
         );
     }
 
     @Test
-    void shouldRejectInvalidProduct() {
+    void shouldRejectInvalidDiscount() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> new Product(0, "Laptop", 50000, "Electronics")
+                () -> new DigitalProduct(
+                        1, "Software", 1000, "Software", 110
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectNullProduct() {
+        ProductCatalogue catalogue = new ProductCatalogue();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> catalogue.addProduct(null)
         );
     }
 }

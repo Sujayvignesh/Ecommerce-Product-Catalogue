@@ -1,16 +1,22 @@
-# E-commerce Product Catalogue
+# E-commerce Product Catalogue – OOP Business Hierarchy
 
 ## Project Overview
-A Java 25 and Maven-based application for managing an e-commerce product catalogue.
+A Java 25 and Maven-based e-commerce product catalogue demonstrating object-oriented programming principles through a business logic model.
+
+## OOP Concepts Implemented
+- **Inheritance:** PhysicalProduct and DigitalProduct extend the abstract Product class.
+- **Encapsulation:** Private final fields, getters and constructor validation.
+- **Polymorphism:** Each product type implements its own final-price calculation.
+- **Interface:** Sellable defines the common pricing contract.
 
 ## Features
-- Add products to the catalogue.
-- Validate product details.
+- Create physical and digital products.
+- Calculate product prices with shipping fees or discounts.
 - Search products by name.
-- Store and retrieve product records.
-- Handle 5,000 product records.
+- Validate product details and reject invalid inputs.
+- Store and process 5,000 product records.
 - Measure execution time.
-- JUnit 5 unit testing.
+- JUnit 5 automated tests.
 
 ## Technology Stack
 - Java 25
@@ -18,30 +24,50 @@ A Java 25 and Maven-based application for managing an e-commerce product catalog
 - JUnit 5
 - IntelliJ IDEA
 - Git and GitHub
+- GitHub Actions
 
 ## Performance Test
 - Records processed: 5,000
-- Measured execution time: 5.9191 ms
+- Execution time: 9.6993 ms
+- Total catalogue value: 12,477,500
 - Result: Successful
 
-*Execution time may vary depending on the computer and system load.*
+Execution time may vary depending on system load.
 
-## Run
-Run `org.example.Main` from IntelliJ IDEA.
 
-## Test
-Run the Maven `test` lifecycle from the IntelliJ Maven tool window.
+## Testing
+Seven JUnit 5 tests cover:
+- Physical product creation.
+- Physical product pricing.
+- Digital product pricing.
+- Handling 5,000 products.
+- Invalid product ID.
+- Invalid discount.
+- Null product handling.
 
-## Limitations
-- Products are stored in memory.
-- Data is not persisted after the application stops.
-- Performance timing is a simple local measurement.
+## Design Decisions
+- Used an abstract Product class to share common product details.
+- Used the Sellable interface to define a pricing contract.
+- Used separate subclasses for physical and digital pricing.
+- Used an ArrayList for in-memory catalogue storage.
+
+## Trade-offs and Limitations
+- Product records are stored in memory and are not persistent.
+- No database integration yet.
+- The performance measurement is a simple local benchmark.
+- Product update, delete and pagination features are not implemented.
+
+## Security and Validation
+- Validates product IDs, names, categories and prices.
+- Validates shipping fees and discount percentages.
+- Rejects null products and invalid search keywords.
+- No credentials or sensitive configuration values are stored in the repository.
 
 ## Future Improvements
-- Add database storage.
-- Implement product update and delete operations.
-- Add pagination and category filtering.
+- Add database persistence.
+- Implement product update and deletion.
+- Add category filtering and pagination.
 - Introduce larger performance benchmarks.
 
 ## Conclusion
-Successfully created and tested a Java-based product catalogue capable of processing 5,000 records.
+Implemented an OOP-based e-commerce product catalogue using inheritance, encapsulation, polymorphism and interfaces. Successfully designed the application to process 5,000 product records with automated testing.

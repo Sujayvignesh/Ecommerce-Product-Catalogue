@@ -1,7 +1,7 @@
 
 package org.example;
 
-public class Product {
+public abstract class Product implements Sellable {
 
     private final int id;
     private final String name;
@@ -9,15 +9,19 @@ public class Product {
     private final String category;
 
     public Product(int id, String name, double price, String category) {
+
         if (id <= 0) {
             throw new IllegalArgumentException("Product ID must be positive");
         }
+
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Product name is required");
         }
+
         if (price < 0 || !Double.isFinite(price)) {
             throw new IllegalArgumentException("Invalid product price");
         }
+
         if (category == null || category.isBlank()) {
             throw new IllegalArgumentException("Category is required");
         }
