@@ -5,44 +5,56 @@ public class Main {
 
     public static void main(String[] args) {
 
-        ProductCatalogue catalogue = new ProductCatalogue();
-
-        long startTime = System.nanoTime();
-
-        for (int i = 1; i <= 5000; i++) {
-
-            Product product;
-
-            if (i % 2 == 0) {
-                product = new PhysicalProduct(
-                        i,
-                        "Physical Product " + i,
-                        100.0 + i,
-                        "Electronics",
-                        50.0
+        java.util.List<GenericRepository<Product, Integer>> repositories =
+                java.util.List.of(
+                        new MapProductRepository(),
+                        new SetProductRepository(),
+                        new SortedListProductRepository()
                 );
-            } else {
-                product = new DigitalProduct(
-                        i,
-                        "Digital Product " + i,
-                        100.0 + i,
-                        "Software",
-                        10.0
-                );
-            }
 
-            catalogue.addProduct(product);
-        }
-
-        long endTime = System.nanoTime();
+        String[] names = {
+                "HashMap Repository",
+                "HashSet Repository",
+                "Sorted ArrayList Repository"
+        };
 
         System.out.println("E-Commerce Product Catalogue");
-        System.out.println("-----------------------------");
-        System.out.println("Total products: " + catalogue.getProductCount());
-        System.out.println("First product: " + catalogue.getAllProducts().get(0).getName());
-        System.out.println("Last product: " + catalogue.getAllProducts().get(4999).getName());
-        System.out.println("Total catalogue value: " + catalogue.calculateTotalValue());
-        System.out.println("Execution time: "
-                + (endTime - startTime) / 1_000_000.0 + " ms");
+        System.out.println("============================");
+
+        for (int r = 0; r < repositories.size(); r++) {
+
+            GenericRepository<Product, Integer> repository =
+                    repositories.get(r);
+
+            long startTime = System.nanoTime();
+
+            for (int i = 1; i <= 10000; i++) {
+
+                Product product;
+
+                if (i % 2 == 0) {
+                    product = new PhysicalProduct(
+                            i, "Physical Product " + i,
+                            100.0 + i, "Electronics", 50.0
+                    );
+                } else {
+                    product = new DigitalProduct(
+                            i, "Digital Product " + i,
+                            100.0 + i, "Software", 10.0
+                    );
+                }
+
+                repository.save(product);
+            }
+
+            long endTime = System.nanoTime();
+
+            System.out.println("\n" + names[r]);
+            System.out.println("Total records: " + repository.count());
+            System.out.println("First product ID: "
+                    + repository.findAll().get(0).getId());
+            System.out.println("Execution time: "
+                    + (endTime - startTime) / 1_000_000.0 + " ms");
+        }
     }
 }

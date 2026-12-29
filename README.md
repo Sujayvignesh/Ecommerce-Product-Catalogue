@@ -26,13 +26,25 @@ A Java 25 and Maven-based e-commerce product catalogue demonstrating object-orie
 - Git and GitHub
 - GitHub Actions
 
-## Performance Test
-- Records processed: 5,000
-- Execution time: 9.6993 ms
-- Total catalogue value: 12,477,500
-- Result: Successful
 
-Execution time may vary depending on system load.
+## Performance Benchmark
+
+Successfully processed 10,000 product records using three collection implementations.
+
+| Repository | Records | Execution Time |
+|---|---:|---:|
+| HashMap | 10,000 | 102.4391 ms |
+| HashSet | 10,000 | 7496.0196 ms |
+| Sorted ArrayList | 10,000 | 1514.8729 ms |
+
+### Observations
+- HashMap achieved the fastest insertion time.
+- HashSet does not guarantee insertion order.
+- Sorted ArrayList maintains products in ascending ID order.
+- HashSet and Sorted ArrayList have additional insertion overhead in the current implementations.
+
+Execution times may vary depending on hardware and system load.
+
 
 
 ## Testing
@@ -71,3 +83,45 @@ Seven JUnit 5 tests cover:
 
 ## Conclusion
 Implemented an OOP-based e-commerce product catalogue using inheritance, encapsulation, polymorphism and interfaces. Successfully designed the application to process 5,000 product records with automated testing.
+
+
+## Design Decisions
+
+1. Created a generic repository interface using Java generics.
+2. Used HashMap for fast product ID lookup.
+3. Used HashSet for unique product storage.
+4. Used ArrayList with sorting for ordered product storage.
+5. Used Optional to handle missing product searches safely.
+6. Used List.copyOf() to protect returned sorted-list data.
+7. Reused the existing Product inheritance hierarchy.
+
+## Complexity and Trade-offs
+
+| Implementation | Lookup | Insertion | Main Advantage |
+|---|---|---|---|
+| HashMap | Average O(1) | Average O(1) | Fast ID lookup |
+| HashSet | O(n) in this implementation | O(n) due to ID replacement scan | Unique product IDs |
+| Sorted ArrayList | O(n) | O(n log n) sorting plus removal scan | Sorted output |
+
+### Limitations
+- Data is stored in memory.
+- No database persistence.
+- HashSet does not maintain insertion order.
+- Current benchmark measures insertion and sorting overhead.
+- No concurrent access protection is implemented.
+
+## Security and Input Validation
+
+- Rejects null products.
+- Rejects null, zero and negative product IDs.
+- Validates product fields through the Product constructors.
+- Does not store credentials or sensitive data.
+- Returns defensive copies of repository collections where applicable.
+
+## Future Improvements
+
+- Add database persistence.
+- Improve sorted-list insertion using binary search.
+- Add concurrent collection support.
+- Add more performance benchmarks.
+- Introduce pagination and category filtering.
