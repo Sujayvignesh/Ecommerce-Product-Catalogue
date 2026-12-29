@@ -1,33 +1,96 @@
-# E-commerce Product Catalogue – OOP Business Hierarchy
+# E-commerce Product Catalogue
 
 ## Project Overview
-A Java 25 and Maven-based e-commerce product catalogue demonstrating object-oriented programming principles through a business logic model.
 
-## OOP Concepts Implemented
-- **Inheritance:** PhysicalProduct and DigitalProduct extend the abstract Product class.
-- **Encapsulation:** Private final fields, getters and constructor validation.
-- **Polymorphism:** Each product type implements its own final-price calculation.
-- **Interface:** Sellable defines the common pricing contract.
-
-## Features
-- Create physical and digital products.
-- Calculate product prices with shipping fees or discounts.
-- Search products by name.
-- Validate product details and reject invalid inputs.
-- Store and process 5,000 product records.
-- Measure execution time.
-- JUnit 5 automated tests.
+A Java 25 and Maven-based e-commerce product catalogue demonstrating object-oriented programming, Java Collections Framework, generic repositories, and Spring Boot REST API development.
 
 ## Technology Stack
+
 - Java 25
+- Spring Boot 4.2.1
+- Spring Web MVC
 - Maven
 - JUnit 5
+- ConcurrentHashMap
 - IntelliJ IDEA
 - Git and GitHub
 - GitHub Actions
 
+## OOP Concepts Implemented
 
-## Performance Benchmark
+- **Inheritance:** PhysicalProduct and DigitalProduct extend the abstract Product class.
+- **Encapsulation:** Private fields, getters and constructor validation.
+- **Polymorphism:** Each product type implements its own final-price calculation.
+- **Interface:** Sellable defines the common pricing contract.
+- **Generics:** GenericRepository supports reusable repository operations.
+
+## Features
+
+- Create physical and digital products.
+- Calculate product prices with shipping fees or discounts.
+- Search products by name.
+- Store and process 10,000 product records.
+- Implement CRUD operations.
+- Filter products by category, keyword and price range.
+- Validate product details and reject invalid inputs.
+- Handle duplicate product IDs.
+- REST API with JSON request and response support.
+- Configure Cross-Origin Resource Sharing (CORS).
+- Global exception handling.
+- JUnit automated tests.
+- Performance benchmarking.
+
+## REST API Implementation
+
+Implemented a Spring Boot REST API using `@RestController` and `ProductService`.
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/products` | Create a product |
+| GET | `/api/products` | Retrieve all products |
+| GET | `/api/products/{id}` | Retrieve a product by ID |
+| PUT | `/api/products/{id}` | Update a product |
+| DELETE | `/api/products/{id}` | Delete a product |
+
+### Query Parameters
+
+The GET endpoint supports:
+
+- `category` – Filter by product category.
+- `keyword` – Search product names.
+- `minPrice` – Minimum product price.
+- `maxPrice` – Maximum product price.
+
+Example:
+
+`GET /api/products?category=Electronics&minPrice=1000&maxPrice=80000`
+
+### Sample JSON Request
+
+```json
+{
+  "id": 10001,
+  "name": "Gaming Laptop",
+  "price": 75000,
+  "category": "Electronics",
+  "type": "PHYSICAL",
+  "shippingFee": 500,
+  "discountPercent": 0
+}
+```
+
+### Validation and Error Handling
+
+- Validates product IDs, names, categories and prices.
+- Rejects duplicate product IDs.
+- Rejects invalid price ranges.
+- Supports PHYSICAL and DIGITAL product types.
+- Uses `@RestControllerAdvice` for centralized exception handling.
+- Configures CORS through application properties.
+
+## Performance Benchmark – Collections Framework
 
 Successfully processed 10,000 product records using three collection implementations.
 
@@ -38,52 +101,24 @@ Successfully processed 10,000 product records using three collection implementat
 | Sorted ArrayList | 10,000 | 1514.8729 ms |
 
 ### Observations
+
 - HashMap achieved the fastest insertion time.
 - HashSet does not guarantee insertion order.
 - Sorted ArrayList maintains products in ascending ID order.
 - HashSet and Sorted ArrayList have additional insertion overhead in the current implementations.
 
-Execution times may vary depending on hardware and system load.
+## Performance Benchmark – REST API Service
 
+Tested the in-memory ProductService with 10,000 product records.
 
+| Metric | Result |
+|---|---:|
+| Total products created | 10,000 |
+| Execution time | 81.7934 ms |
+| Product count verification | Passed |
+| Retrieval verification | Passed |
 
-## Testing
-Seven JUnit 5 tests cover:
-- Physical product creation.
-- Physical product pricing.
-- Digital product pricing.
-- Handling 5,000 products.
-- Invalid product ID.
-- Invalid discount.
-- Null product handling.
-
-## Design Decisions
-- Used an abstract Product class to share common product details.
-- Used the Sellable interface to define a pricing contract.
-- Used separate subclasses for physical and digital pricing.
-- Used an ArrayList for in-memory catalogue storage.
-
-## Trade-offs and Limitations
-- Product records are stored in memory and are not persistent.
-- No database integration yet.
-- The performance measurement is a simple local benchmark.
-- Product update, delete and pagination features are not implemented.
-
-## Security and Validation
-- Validates product IDs, names, categories and prices.
-- Validates shipping fees and discount percentages.
-- Rejects null products and invalid search keywords.
-- No credentials or sensitive configuration values are stored in the repository.
-
-## Future Improvements
-- Add database persistence.
-- Implement product update and deletion.
-- Add category filtering and pagination.
-- Introduce larger performance benchmarks.
-
-## Conclusion
-Implemented an OOP-based e-commerce product catalogue using inheritance, encapsulation, polymorphism and interfaces. Successfully designed the application to process 5,000 product records with automated testing.
-
+*Execution times may vary depending on hardware and system load. The service benchmark measures in-memory creation and retrieval, not HTTP request throughput.*
 
 ## Design Decisions
 
@@ -94,6 +129,31 @@ Implemented an OOP-based e-commerce product catalogue using inheritance, encapsu
 5. Used Optional to handle missing product searches safely.
 6. Used List.copyOf() to protect returned sorted-list data.
 7. Reused the existing Product inheritance hierarchy.
+8. Used ConcurrentHashMap in ProductService for in-memory product storage.
+9. Separated REST controller and business logic into different classes.
+10. Used centralized exception handling for API errors.
+
+## Testing
+
+Successfully executed **16 automated JUnit tests**.
+
+| Test Class | Tests |
+|---|---:|
+| GenericRepositoryTest | 8 |
+| ProductCatalogueTest | 7 |
+| ProductServiceBenchmarkTest | 1 |
+| **Total** | **16** |
+
+**Test Results:** 16 passed, 0 failures, 0 errors, 0 skipped.
+
+Additional manual API testing covered:
+
+- Product creation, retrieval, updating and deletion.
+- Category and keyword filtering.
+- Minimum and maximum price filtering.
+- Invalid product IDs.
+- Invalid price ranges.
+- CORS preflight request.
 
 ## Complexity and Trade-offs
 
@@ -103,25 +163,58 @@ Implemented an OOP-based e-commerce product catalogue using inheritance, encapsu
 | HashSet | O(n) in this implementation | O(n) due to ID replacement scan | Unique product IDs |
 | Sorted ArrayList | O(n) | O(n log n) sorting plus removal scan | Sorted output |
 
-### Limitations
-- Data is stored in memory.
-- No database persistence.
-- HashSet does not maintain insertion order.
-- Current benchmark measures insertion and sorting overhead.
-- No concurrent access protection is implemented.
-
-## Security and Input Validation
+## Security and Validation
 
 - Rejects null products.
 - Rejects null, zero and negative product IDs.
-- Validates product fields through the Product constructors.
-- Does not store credentials or sensitive data.
-- Returns defensive copies of repository collections where applicable.
+- Validates product fields.
+- Checks price ranges and duplicate IDs.
+- Restricts CORS to the configured allowed origin.
+- Does not store credentials or sensitive configuration values.
+- Returns structured error responses.
+
+## Trade-offs and Limitations
+
+- Product records are stored in memory and are not persistent.
+- No database integration yet.
+- The performance measurements are local benchmarks.
+- No authentication or authorization implemented.
+- No pagination implemented.
+- CORS currently uses a single configured allowed origin.
+
+## How to Run
+
+### Run automated tests
+
+```bash
+mvn clean test
+```
+
+### Start the Spring Boot application
+
+```bash
+mvn spring-boot:run
+```
+
+The API starts at:
+
+`http://localhost:8080`
+
+### Build the application
+
+```bash
+mvn clean package
+```
 
 ## Future Improvements
 
 - Add database persistence.
+- Implement authentication and authorization.
+- Introduce pagination.
 - Improve sorted-list insertion using binary search.
-- Add concurrent collection support.
-- Add more performance benchmarks.
-- Introduce pagination and category filtering.
+- Add concurrent access and API load testing.
+- Expand automated integration testing.
+
+## Conclusion
+
+Developed an e-commerce product catalogue using Java OOP principles, generic repositories, Java Collections Framework and Spring Boot REST API. Implemented CRUD operations, filtering, validation, exception handling and CORS configuration. Successfully verified 16 automated tests and benchmarked the application with 10,000 product records.
