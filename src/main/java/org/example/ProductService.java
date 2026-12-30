@@ -2,38 +2,43 @@
 package org.example;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class ProductService {
 
-    private final ConcurrentHashMap<Integer, Product> products =
-            new ConcurrentHashMap<>();
+    private final ProductJpaRepository repository;
 
+    public ProductService(ProductJpaRepository repository) {
+        this.repository = repository;
+    }
+
+    @Transactional
     public Product create(ProductRequest request) {
         validate(request);
 
-        Product product = buildProduct(request);
-
-        if (products.putIfAbsent(product.getId(), product) != null) {
+        if (repository.existsById(request.id())) {
             throw new IllegalArgumentException(
                     "Product ID already exists");
         }
 
-        return product;
+        Product product = buildProduct(request);
+
+        return repository.save(product);
     }
 
+    @Transactional(readOnly = true)
     public List<Product> getAll(
             String category,
             String keyword,
             Double minPrice,
             Double maxPrice) {
 
-        if (minPrice != null && minPrice < 0
-                || maxPrice != null && maxPrice < 0) {
+        if ((minPrice != null && minPrice < 0)
+                || (maxPrice != null && maxPrice < 0)) {
             throw new IllegalArgumentException(
                     "Price cannot be negative");
         }
@@ -44,7 +49,7 @@ public class ProductService {
                     "Minimum price cannot exceed maximum price");
         }
 
-        return products.values().stream()
+        return repository.findAll().stream()
                 .filter(p -> category == null
                         || p.getCategory().equalsIgnoreCase(category))
                 .filter(p -> keyword == null
@@ -58,28 +63,24 @@ public class ProductService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public Product getById(int id) {
         validateId(id);
 
-        Product product = products.get(id);
-
-        if (product == null) {
-            throw new IllegalArgumentException(
-                    "Product not found: " + id);
-        }
-
-        return product;
+        return repository.findById(id)
+                .orElseThrow(() ->
+                        new ProductNotFoundException("Product not found: " + id));
     }
 
+    @Transactional
     public Product update(int id, ProductRequest request) {
         validateId(id);
 
         if (request == null) {
-            throw new IllegalArgumentException(
-                    "Product request cannot be null");
+            throw new ProductNotFoundException("Product not found: " + id);
         }
 
-        getById(id);
+        Product existing = getById(id);
 
         ProductRequest updatedRequest = new ProductRequest(
                 id,
@@ -94,21 +95,30 @@ public class ProductService {
         validate(updatedRequest);
 
         Product updated = buildProduct(updatedRequest);
-        products.put(id, updated);
 
-        return updated;
+        if (!existing.getClass().equals(updated.getClass())) {
+            throw new IllegalArgumentException(
+                    "Product type cannot be changed during update");
+        }
+
+        return repository.save(updated);
     }
+
+    @Transactional
     public void delete(int id) {
         validateId(id);
 
-        if (products.remove(id) == null) {
+        if (!repository.existsById(id)) {
             throw new IllegalArgumentException(
                     "Product not found: " + id);
         }
+
+        repository.deleteById(id);
     }
 
+    @Transactional(readOnly = true)
     public int count() {
-        return products.size();
+        return (int) repository.count();
     }
 
     private Product buildProduct(ProductRequest request) {
@@ -159,6 +169,13 @@ public class ProductService {
                 || request.price() < 0) {
             throw new IllegalArgumentException(
                     "Invalid product price");
+        }
+
+        if (request.type() == null
+                || (!request.type().equalsIgnoreCase("PHYSICAL")
+                && !request.type().equalsIgnoreCase("DIGITAL"))) {
+            throw new IllegalArgumentException(
+                    "Product type must be PHYSICAL or DIGITAL");
         }
     }
 

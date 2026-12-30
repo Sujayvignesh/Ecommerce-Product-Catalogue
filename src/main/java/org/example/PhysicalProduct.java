@@ -1,9 +1,20 @@
 
 package org.example;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("PHYSICAL")
 public class PhysicalProduct extends Product {
 
-    private final double shippingFee;
+    @Column
+    private double shippingFee;
+
+    protected PhysicalProduct() {
+        // Required by Hibernate
+    }
 
     public PhysicalProduct(
             int id,

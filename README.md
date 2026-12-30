@@ -218,3 +218,18 @@ mvn clean package
 ## Conclusion
 
 Developed an e-commerce product catalogue using Java OOP principles, generic repositories, Java Collections Framework and Spring Boot REST API. Implemented CRUD operations, filtering, validation, exception handling and CORS configuration. Successfully verified 16 automated tests and benchmarked the application with 10,000 product records.
+
+### Day 15 – JPA and Hibernate Benchmark
+
+- Database: H2 In-Memory Database (testing)
+- ORM: Hibernate 7.4.18
+- Repository: Spring Data JPA
+- Total records: 15,000
+- Execution time: 751.8184 ms
+- JDBC batch size: 100
+- Tests passed: 16
+- Failures: 0
+- Errors: 0
+
+Result: Successfully persisted and verified
+15,000 product records using Spring Data JPA.

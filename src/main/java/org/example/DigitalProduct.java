@@ -1,9 +1,20 @@
 
 package org.example;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("DIGITAL")
 public class DigitalProduct extends Product {
 
-    private final double discountPercentage;
+    @Column
+    private double discountPercentage;
+
+    protected DigitalProduct() {
+        // Required by Hibernate
+    }
 
     public DigitalProduct(
             int id,

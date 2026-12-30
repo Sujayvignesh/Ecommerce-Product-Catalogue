@@ -1,12 +1,31 @@
 
 package org.example;
 
+import jakarta.persistence.*;
+
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(
+        name = "product_type",
+        discriminatorType = DiscriminatorType.STRING
+)
 public abstract class Product implements Sellable {
 
-    private final int id;
-    private final String name;
-    private final double price;
-    private final String category;
+    @Id
+    private int id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private double price;
+
+    @Column(nullable = false)
+    private String category;
+
+    protected Product() {
+        // Required by Hibernate
+    }
 
     public Product(int id, String name, double price, String category) {
 
